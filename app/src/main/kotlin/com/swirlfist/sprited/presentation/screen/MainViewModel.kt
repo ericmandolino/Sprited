@@ -47,6 +47,7 @@ import com.swirlfist.sprited.presentation.isSelected
 import com.swirlfist.sprited.presentation.section.ActionButtonType
 import com.swirlfist.sprited.presentation.section.ActionSectionEvent
 import com.swirlfist.sprited.presentation.section.CanvasSectionEvent
+import com.swirlfist.sprited.presentation.section.ClipboardButtonClicked
 import com.swirlfist.sprited.presentation.section.FileButtonClicked
 import com.swirlfist.sprited.presentation.section.MoveImageDirectionButtonClicked
 import com.swirlfist.sprited.presentation.section.PaletteButtonClicked
@@ -320,6 +321,8 @@ class MainViewModel @Inject constructor(
             ActionSectionEvent.DeselectActionButtonClicked -> deselectPreviouslySelected()
 
             ActionSectionEvent.MoveSelectionActionButtonClicked -> toggleMoveSelection()
+
+            is ClipboardButtonClicked -> onClipboardButtonClicked(event)
         }
     }
 
@@ -471,6 +474,18 @@ class MainViewModel @Inject constructor(
         ),
         ActionButtonType.DeselectActionButtonType to ActionModel.ButtonActionModel(
             actionType = ActionButtonType.DeselectActionButtonType,
+            isEnabled = false,
+        ),
+        ActionButtonType.CopyActionButtonType to ActionModel.ButtonActionModel(
+            actionType = ActionButtonType.CopyActionButtonType,
+            isEnabled = false,
+        ),
+        ActionButtonType.CutActionButtonType to ActionModel.ButtonActionModel(
+            actionType = ActionButtonType.CutActionButtonType,
+            isEnabled = false,
+        ),
+        ActionButtonType.PasteActionButtonType to ActionModel.ButtonActionModel(
+            actionType = ActionButtonType.PasteActionButtonType,
             isEnabled = false,
         ),
         ActionButtonType.MoveImageActionButtonType to ActionModel.ButtonGroupActionModel(
@@ -948,6 +963,9 @@ class MainViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    private fun onClipboardButtonClicked(event: ClipboardButtonClicked) {
     }
 
     private fun updateSelectedPaletteIndex(pickPaletteColorActionButtonType: ActionButtonType) {

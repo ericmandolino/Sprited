@@ -56,6 +56,9 @@ fun ActionButton(modifier: Modifier = Modifier, state: ActionButtonState) {
             ActionButtonType.SelectMagicWandActionButtonType,
             ActionButtonType.DeselectActionButtonType,
             ActionButtonType.MoveSelectionActionButtonType,
+            ActionButtonType.CopyActionButtonType,
+            ActionButtonType.CutActionButtonType,
+            ActionButtonType.PasteActionButtonType,
             -> {
                 ActionIconButton(
                     modifier,

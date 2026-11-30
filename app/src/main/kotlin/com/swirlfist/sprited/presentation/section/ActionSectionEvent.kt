@@ -70,3 +70,11 @@ sealed interface ZoomButtonClicked : ActionSectionEvent {
 
     data object ZoomOutButtonClicked : ZoomButtonClicked
 }
+
+sealed interface ClipboardButtonClicked : ActionSectionEvent {
+    data object CopyButtonClicked : ClipboardButtonClicked
+
+    data object CutButtonClicked : ClipboardButtonClicked
+
+    data object PasteButtonClicked : ClipboardButtonClicked
+}

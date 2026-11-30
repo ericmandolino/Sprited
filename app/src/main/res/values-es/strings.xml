@@ -4,6 +4,7 @@
     <string name="cd_new_image_screen_add_palette_color">Añadir color a la paleta</string>
     <string name="cd_new_image_screen_edit_palette_color">Editar color %d de la paleta</string>
     <string name="cd_new_image_screen_select_palette_preset">Seleccionar paleta predefinida</string>
+    <string name="cd_actions_section_button_cut">Cortar</string>
     <string name="cd_actions_section_button_deselect">Deseleccionar</string>
     <string name="cd_actions_section_button_edit_palette">Editar paleta</string>
     <string name="cd_actions_section_button_export_pixel_image">Exportar imagen</string>
@@ -19,6 +20,7 @@
     <string name="cd_actions_section_button_new_pixel_image">Nueva imagen</string>
     <string name="cd_actions_section_button_open_palette">Abrir paleta</string>
     <string name="cd_actions_section_button_open_pixel_image">"Abrir imagen "</string>
+    <string name="cd_actions_section_button_paste">Pegar</string>
     <string name="cd_actions_section_button_pick_palette_color">Elegir color %d de la paleta</string>
     <string name="cd_actions_section_button_select_magic_wand">Selección con varita mágica</string>
     <string name="cd_actions_section_button_select_rectangle">Selección con rectángulo</string>
@@ -51,4 +53,5 @@
     <string name="palette_preset_name">Nombre de la paleta</string>
     <string name="save">Guardar</string>
     <string name="once_more_to_exit">Una vez más para salir</string>
+    <string name="cd_actions_section_button_copy">Copiar</string>
 </resources>
