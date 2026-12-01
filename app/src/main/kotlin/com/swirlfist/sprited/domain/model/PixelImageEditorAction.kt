@@ -60,4 +60,13 @@ sealed interface PixelImageEditorAction {
         override val actionContext: PixelImageEditorActionContext,
         val offsetDelta: Pair<Int, Int>,
     ) : PixelImageEditorAction
+
+    data class CutContentAction(override val actionContext: PixelImageEditorActionContext) :
+        PixelImageEditorAction
+
+    data class PasteContentAction(
+        override val actionContext: PixelImageEditorActionContext,
+        val x: Int,
+        val y: Int,
+    ) : PixelImageEditorAction
 }

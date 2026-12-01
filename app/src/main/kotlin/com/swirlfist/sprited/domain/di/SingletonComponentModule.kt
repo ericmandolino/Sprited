@@ -6,6 +6,10 @@ import com.swirlfist.sprited.domain.usecase.ClearEditorActionsUseCase
 import com.swirlfist.sprited.domain.usecase.ClearEditorActionsUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.ConvertSelectionToFloatingImageUseCase
 import com.swirlfist.sprited.domain.usecase.ConvertSelectionToFloatingImageUseCaseImpl
+import com.swirlfist.sprited.domain.usecase.CopyContentUseCase
+import com.swirlfist.sprited.domain.usecase.CopyContentUseCaseImpl
+import com.swirlfist.sprited.domain.usecase.CutContentUseCase
+import com.swirlfist.sprited.domain.usecase.CutContentUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.DeletePalettePresetUseCase
 import com.swirlfist.sprited.domain.usecase.DeletePalettePresetUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.DeselectUseCase
@@ -32,6 +36,8 @@ import com.swirlfist.sprited.domain.usecase.MoveImageUseCase
 import com.swirlfist.sprited.domain.usecase.MoveImageUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.OpenPixelImageUseCase
 import com.swirlfist.sprited.domain.usecase.OpenPixelImageUseCaseImpl
+import com.swirlfist.sprited.domain.usecase.PasteContentUseCase
+import com.swirlfist.sprited.domain.usecase.PasteContentUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.RedoEditorActionUseCase
 import com.swirlfist.sprited.domain.usecase.RedoEditorActionUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.SavePalettePresetUseCase
@@ -174,4 +180,13 @@ abstract class SingletonComponentModule {
     abstract fun bindMoveFloatingImageUseCase(
         impl: MoveFloatingImageUseCaseImpl,
     ): MoveFloatingImageUseCase
+
+    @Binds
+    abstract fun bindCopyContentUseCase(impl: CopyContentUseCaseImpl): CopyContentUseCase
+
+    @Binds
+    abstract fun bindCutContentUseCase(impl: CutContentUseCaseImpl): CutContentUseCase
+
+    @Binds
+    abstract fun bindPasteContentUseCase(impl: PasteContentUseCaseImpl): PasteContentUseCase
 }

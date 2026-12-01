@@ -4,6 +4,7 @@ package com.swirlfist.sprited.presentation.screen
 
 import com.swirlfist.sprited.domain.model.ActionModel
 import com.swirlfist.sprited.domain.model.BaseButtonGroupActionModel
+import com.swirlfist.sprited.domain.model.ClipboardContentModel
 import com.swirlfist.sprited.domain.model.EMPTY_PIXEL_PALETTE_INDEX
 import com.swirlfist.sprited.domain.model.FloatingPixelImageModel
 import com.swirlfist.sprited.domain.model.PaletteModel
@@ -31,6 +32,7 @@ internal fun MainScreenState.updateSelection(
     actionsSectionState = actionsSectionState.updateSelectionRelatedButtonsState(
         pixelSelection,
         floatingPixelImage,
+        clipboardContent = clipboardContentModel,
     ),
 )
 
@@ -58,6 +60,7 @@ internal fun ActionsSectionState.updateRedoButtonState(isEnabled: Boolean): Acti
 internal fun ActionsSectionState.updateSelectionRelatedButtonsState(
     pixelSelection: PixelSelectionModel?,
     floatingPixelImage: FloatingPixelImageModel?,
+    clipboardContent: ClipboardContentModel?,
 ): ActionsSectionState {
     val isAnySelectionActive =
         pixelSelection != null &&
@@ -70,6 +73,7 @@ internal fun ActionsSectionState.updateSelectionRelatedButtonsState(
                     } != null
                 )
     val isAnyFloatingPixelImageActive = floatingPixelImage != null
+    val isClipboardContentAvailable = clipboardContent != null
 
     val isDeselectButtonEnabled = isAnySelectionActive || isAnyFloatingPixelImageActive
     val isMoveSelectionButtonEnabled = isAnySelectionActive || isAnyFloatingPixelImageActive
@@ -81,6 +85,15 @@ internal fun ActionsSectionState.updateSelectionRelatedButtonsState(
     }
 
     return updateButtonEnabled(
+        ActionButtonType.CopyActionButtonType,
+        isEnabled = isAnySelectionActive,
+    ).updateButtonEnabled(
+        ActionButtonType.CutActionButtonType,
+        isEnabled = isAnySelectionActive,
+    ).updateButtonEnabled(
+        ActionButtonType.PasteActionButtonType,
+        isEnabled = isClipboardContentAvailable,
+    ).updateButtonEnabled(
         ActionButtonType.DeselectActionButtonType,
         isEnabled = isDeselectButtonEnabled,
     ).updateButtonEnabled(

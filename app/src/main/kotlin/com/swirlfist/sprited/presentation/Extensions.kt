@@ -13,16 +13,6 @@ import com.swirlfist.sprited.presentation.section.ActionButtonType
 import com.swirlfist.sprited.presentation.state.ActionsSectionState
 import com.swirlfist.sprited.presentation.state.CanvasSectionState
 
-fun List<Color>.invertColors(): List<Color> = map { color ->
-    color.invert()
-}
-
-fun Color.invert() = copy(
-    red = 1F - red,
-    green = 1F - green,
-    blue = 1F - blue,
-)
-
 fun List<Color>.getColor(pixel: PixelModel): Color? {
     val paletteIndex = pixel.paletteIndex
 
