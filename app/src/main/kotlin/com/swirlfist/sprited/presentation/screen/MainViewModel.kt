@@ -961,6 +961,10 @@ class MainViewModel @Inject constructor(
                                 canvasSectionState = state.canvasSectionState.updateWith(
                                     actionContext = actionContextResult,
                                 ),
+                                actionsSectionState = state.actionsSectionState
+                                    .updatePaletteButtons(
+                                        palette = actionContextResult.pixelImage.paletteModel,
+                                    ),
                             )
                         }
                     },
