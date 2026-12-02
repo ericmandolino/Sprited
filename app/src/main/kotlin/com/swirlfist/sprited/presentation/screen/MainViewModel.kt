@@ -1397,6 +1397,8 @@ class MainViewModel @Inject constructor(
                         state.copy(
                             canvasSectionState = state.canvasSectionState.copy(
                                 pixelImageModel = pixelImage,
+                                pixelSelectionModel = null,
+                                floatingPixelImageModel = null,
                                 zoomFactor = DEFAULT_ZOOM_FACTOR,
                             ),
                             actionsSectionState = state.actionsSectionState.updatePaletteButtons(
@@ -1404,6 +1406,7 @@ class MainViewModel @Inject constructor(
                             ),
                         )
                     }
+                    updatePixelSelection(null, null)
                 },
                 failureBlock = { error ->
                     _mainScreenState.update { state ->
