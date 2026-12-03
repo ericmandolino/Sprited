@@ -391,7 +391,7 @@ fun SelectableButtonGroupDialogPreview() {
     }
 }
 
-@Suppress("CyclomaticComplexMethod")
+@Suppress("CyclomaticComplexMethod", "LongMethod")
 fun ActionButtonType.toActionsSectionEvent(): ActionSectionEvent = when (this) {
     ActionButtonType.NoParentActionUndoRedoButtonGroupType,
     ActionButtonType.NoParentActionZoomButtonGroupType,
@@ -451,4 +451,10 @@ fun ActionButtonType.toActionsSectionEvent(): ActionSectionEvent = when (this) {
         ActionSectionEvent.DeselectActionButtonClicked
     ActionButtonType.MoveSelectionActionButtonType ->
         ActionSectionEvent.MoveSelectionActionButtonClicked
+    ActionButtonType.CopyActionButtonType ->
+        ClipboardButtonClicked.CopyButtonClicked
+    ActionButtonType.CutActionButtonType ->
+        ClipboardButtonClicked.CutButtonClicked
+    ActionButtonType.PasteActionButtonType ->
+        ClipboardButtonClicked.PasteButtonClicked
 }

@@ -179,8 +179,29 @@ sealed interface ActionButtonType {
 
     data object MoveSelectionActionButtonType :
         ActionIconButtonType(
-            icon = R.drawable.ic_actions_section_move_selection_24,
+            icon = R.drawable.ic_actions_section_move_selection_24dp,
             contentDescription = R.string.cd_actions_section_button_move_selection,
+        ),
+        ActionButtonType
+
+    data object CopyActionButtonType :
+        ActionIconButtonType(
+            icon = R.drawable.ic_actions_section_copy_24dp,
+            contentDescription = R.string.cd_actions_section_button_copy,
+        ),
+        ActionButtonType
+
+    data object CutActionButtonType :
+        ActionIconButtonType(
+            icon = R.drawable.ic_actions_section_cut_24dp,
+            contentDescription = R.string.cd_actions_section_button_cut,
+        ),
+        ActionButtonType
+
+    data object PasteActionButtonType :
+        ActionIconButtonType(
+            icon = R.drawable.ic_actions_section_paste_24dp,
+            contentDescription = R.string.cd_actions_section_button_paste,
         ),
         ActionButtonType
 }

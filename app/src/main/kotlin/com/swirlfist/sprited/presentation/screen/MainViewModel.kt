@@ -9,6 +9,7 @@ import com.swirlfist.sprited.domain.error.ExportPixelImageError
 import com.swirlfist.sprited.domain.error.OpenPixelImageError
 import com.swirlfist.sprited.domain.getPixelHeight
 import com.swirlfist.sprited.domain.model.ActionModel
+import com.swirlfist.sprited.domain.model.ClipboardActionContext
 import com.swirlfist.sprited.domain.model.FloatingPixelImageModel
 import com.swirlfist.sprited.domain.model.PaletteModel
 import com.swirlfist.sprited.domain.model.PixelImageEditorActionContext
@@ -18,6 +19,8 @@ import com.swirlfist.sprited.domain.model.PixelSelectionModel
 import com.swirlfist.sprited.domain.usecase.ApplyBucketUseCase
 import com.swirlfist.sprited.domain.usecase.ClearEditorActionsUseCase
 import com.swirlfist.sprited.domain.usecase.ConvertSelectionToFloatingImageUseCase
+import com.swirlfist.sprited.domain.usecase.CopyContentUseCase
+import com.swirlfist.sprited.domain.usecase.CutContentUseCase
 import com.swirlfist.sprited.domain.usecase.DeselectUseCase
 import com.swirlfist.sprited.domain.usecase.ExportPixelImageToPngUseCase
 import com.swirlfist.sprited.domain.usecase.ExportPixelImageToSvgUseCase
@@ -31,6 +34,7 @@ import com.swirlfist.sprited.domain.usecase.MoveDirection
 import com.swirlfist.sprited.domain.usecase.MoveFloatingImageUseCase
 import com.swirlfist.sprited.domain.usecase.MoveImageUseCase
 import com.swirlfist.sprited.domain.usecase.OpenPixelImageUseCase
+import com.swirlfist.sprited.domain.usecase.PasteContentUseCase
 import com.swirlfist.sprited.domain.usecase.RectangleSelectionActionType
 import com.swirlfist.sprited.domain.usecase.RedoEditorActionUseCase
 import com.swirlfist.sprited.domain.usecase.SavePixelImageUseCase
@@ -47,6 +51,7 @@ import com.swirlfist.sprited.presentation.isSelected
 import com.swirlfist.sprited.presentation.section.ActionButtonType
 import com.swirlfist.sprited.presentation.section.ActionSectionEvent
 import com.swirlfist.sprited.presentation.section.CanvasSectionEvent
+import com.swirlfist.sprited.presentation.section.ClipboardButtonClicked
 import com.swirlfist.sprited.presentation.section.FileButtonClicked
 import com.swirlfist.sprited.presentation.section.MoveImageDirectionButtonClicked
 import com.swirlfist.sprited.presentation.section.PaletteButtonClicked
@@ -100,6 +105,9 @@ class MainViewModel @Inject constructor(
     private val convertSelectionToFloatingImageUseCase: ConvertSelectionToFloatingImageUseCase,
     private val landFloatingImageUseCase: LandFloatingImageUseCase,
     private val moveFloatingImageUseCase: MoveFloatingImageUseCase,
+    private val copyContentUseCase: CopyContentUseCase,
+    private val cutContentUseCase: CutContentUseCase,
+    private val pasteContentUseCase: PasteContentUseCase,
 ) : ViewModel() {
     private val _mainScreenState = MutableStateFlow(
         value = MainScreenState(
@@ -320,6 +328,8 @@ class MainViewModel @Inject constructor(
             ActionSectionEvent.DeselectActionButtonClicked -> deselectPreviouslySelected()
 
             ActionSectionEvent.MoveSelectionActionButtonClicked -> toggleMoveSelection()
+
+            is ClipboardButtonClicked -> onClipboardButtonClicked(event)
         }
     }
 
@@ -449,6 +459,18 @@ class MainViewModel @Inject constructor(
         ActionButtonType.TogglePreviewActionButtonType to ActionModel.ButtonActionModel(
             actionType = ActionButtonType.TogglePreviewActionButtonType,
             isSelected = true,
+        ),
+        ActionButtonType.CopyActionButtonType to ActionModel.ButtonActionModel(
+            actionType = ActionButtonType.CopyActionButtonType,
+            isEnabled = false,
+        ),
+        ActionButtonType.CutActionButtonType to ActionModel.ButtonActionModel(
+            actionType = ActionButtonType.CutActionButtonType,
+            isEnabled = false,
+        ),
+        ActionButtonType.PasteActionButtonType to ActionModel.ButtonActionModel(
+            actionType = ActionButtonType.PasteActionButtonType,
+            isEnabled = false,
         ),
         ActionButtonType.NoParentActionSelectionButtonGroupType
             to ActionModel.SelectableButtonGroupActionModel(
@@ -939,6 +961,10 @@ class MainViewModel @Inject constructor(
                                 canvasSectionState = state.canvasSectionState.updateWith(
                                     actionContext = actionContextResult,
                                 ),
+                                actionsSectionState = state.actionsSectionState
+                                    .updatePaletteButtons(
+                                        palette = actionContextResult.pixelImage.paletteModel,
+                                    ),
                             )
                         }
                     },
@@ -947,6 +973,116 @@ class MainViewModel @Inject constructor(
                     ),
                 )
             }
+        }
+    }
+
+    private fun onClipboardButtonClicked(event: ClipboardButtonClicked) {
+        when (event) {
+            ClipboardButtonClicked.CopyButtonClicked -> onCopyButtonClicked()
+            ClipboardButtonClicked.CutButtonClicked -> onCutButtonClicked()
+            ClipboardButtonClicked.PasteButtonClicked -> onPasteButtonClicked()
+        }
+    }
+
+    private fun onCopyButtonClicked() {
+        val mainScreenState = _mainScreenState.value
+        val canvasSectionState = mainScreenState.canvasSectionState
+        val actionContext = canvasSectionState.createEditorActionContext() ?: return
+
+        if (actionContext.pixelSelection == null) {
+            return
+        }
+
+        viewModelScope.launch {
+            copyContentUseCase.execute(
+                successBlock = { clipboardContextResult ->
+                    _mainScreenState.update { state ->
+                        state.copy(
+                            clipboardContentModel = clipboardContextResult.clipboardContentModel,
+                            canvasSectionState = state.canvasSectionState.updateWith(
+                                actionContext = clipboardContextResult.editorActionContext,
+                            ),
+                        )
+                    }
+                    updatePixelSelection(
+                        clipboardContextResult.editorActionContext.pixelSelection,
+                        clipboardContextResult.editorActionContext.floatingPixelImage,
+                    )
+                },
+                params = CopyContentUseCase.Params(
+                    clipboardContext = ClipboardActionContext(
+                        editorActionContext = actionContext,
+                        clipboardContentModel = mainScreenState.clipboardContentModel,
+                    ),
+                ),
+            )
+        }
+    }
+
+    private fun onCutButtonClicked() {
+        val mainScreenState = _mainScreenState.value
+        val canvasSectionState = mainScreenState.canvasSectionState
+        val actionContext = canvasSectionState.createEditorActionContext() ?: return
+
+        if (actionContext.pixelSelection == null) {
+            return
+        }
+
+        viewModelScope.launch {
+            cutContentUseCase.execute(
+                successBlock = { clipboardContextResult ->
+                    _mainScreenState.update { state ->
+                        state.copy(
+                            clipboardContentModel = clipboardContextResult.clipboardContentModel,
+                            canvasSectionState = state.canvasSectionState.updateWith(
+                                actionContext = clipboardContextResult.editorActionContext,
+                            ),
+                        )
+                    }
+                    updatePixelSelection(
+                        clipboardContextResult.editorActionContext.pixelSelection,
+                        clipboardContextResult.editorActionContext.floatingPixelImage,
+                    )
+                },
+                params = CutContentUseCase.Params(
+                    clipboardContext = ClipboardActionContext(
+                        editorActionContext = actionContext,
+                        clipboardContentModel = mainScreenState.clipboardContentModel,
+                    ),
+                ),
+            )
+        }
+    }
+
+    private fun onPasteButtonClicked() {
+        val mainScreenState = _mainScreenState.value
+        val canvasSectionState = mainScreenState.canvasSectionState
+        val actionContext = canvasSectionState.createEditorActionContext() ?: return
+        val clipboardContent = mainScreenState.clipboardContentModel ?: return
+
+        viewModelScope.launch {
+            pasteContentUseCase.execute(
+                successBlock = { clipboardContextResult ->
+                    _mainScreenState.update { state ->
+                        state.copy(
+                            clipboardContentModel = clipboardContextResult.clipboardContentModel,
+                            canvasSectionState = state.canvasSectionState.updateWith(
+                                actionContext = clipboardContextResult.editorActionContext,
+                            ),
+                        )
+                    }
+                    updatePixelSelection(
+                        clipboardContextResult.editorActionContext.pixelSelection,
+                        clipboardContextResult.editorActionContext.floatingPixelImage,
+                    )
+                },
+                params = PasteContentUseCase.Params(
+                    clipboardContext = ClipboardActionContext(
+                        editorActionContext = actionContext,
+                        clipboardContentModel = clipboardContent,
+                    ),
+                ),
+            )
         }
     }
 
@@ -1265,6 +1401,8 @@ class MainViewModel @Inject constructor(
                         state.copy(
                             canvasSectionState = state.canvasSectionState.copy(
                                 pixelImageModel = pixelImage,
+                                pixelSelectionModel = null,
+                                floatingPixelImageModel = null,
                                 zoomFactor = DEFAULT_ZOOM_FACTOR,
                             ),
                             actionsSectionState = state.actionsSectionState.updatePaletteButtons(
@@ -1272,6 +1410,7 @@ class MainViewModel @Inject constructor(
                             ),
                         )
                     }
+                    updatePixelSelection(null, null)
                 },
                 failureBlock = { error ->
                     _mainScreenState.update { state ->
