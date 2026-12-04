@@ -11,14 +11,20 @@ data class PaletteEditState(
     val onAddPaletteColorClick: () -> Unit = {},
     val onPaletteColorClick: (Int) -> Unit = {},
     val onDeletePaletteColorClick: () -> Unit = {},
+    val onMergePaletteColorClick: () -> Unit = {},
     val onRedComponentSliderChange: (Float) -> Unit = {},
     val onGreenComponentSliderChange: (Float) -> Unit = {},
     val onBlueComponentSliderChange: (Float) -> Unit = {},
 )
 
-fun PaletteEditState.addNewColor() = copy(
-    paletteColors = paletteColors + Color.Black.toColorLong(),
-)
+fun PaletteEditState.addNewColor(): PaletteEditState {
+    val newPaletteColors = paletteColors + Color.Black.toColorLong()
+
+    return copy(
+        paletteColors = newPaletteColors,
+        selectedPaletteIndex = newPaletteColors.lastIndex,
+    )
+}
 
 fun PaletteEditState.updateSelectedColor(paletteIndex: Int) = copy(
     selectedPaletteIndex = if (selectedPaletteIndex == paletteIndex) {
@@ -34,6 +40,7 @@ fun PaletteEditState.deleteSelectedColor() = copy(
             removeAt(selectedPaletteIndex)
         }
     },
+    selectedPaletteIndex = null,
 )
 
 fun PaletteEditState.updateColorComponentRed(value: Float) =

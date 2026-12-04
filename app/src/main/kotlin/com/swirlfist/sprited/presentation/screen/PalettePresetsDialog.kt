@@ -131,7 +131,7 @@ fun PalettePresetItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(
-                onClickLabel = stringResource(R.string.cd_new_image_screen_select_palette_preset),
+                onClickLabel = stringResource(R.string.cd_palette_select_preset),
                 onClick = onPresetClick,
             ),
         verticalAlignment = Alignment.Top,

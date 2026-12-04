@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sprited</string>
-    <string name="cd_new_image_screen_add_palette_color">Add palette color</string>
-    <string name="cd_new_image_screen_edit_palette_color">Edit palette color %d</string>
-    <string name="cd_new_image_screen_select_palette_preset">Select palette preset</string>
+    <string name="cd_palette_color_add">Add palette color</string>
+    <string name="cd_palette_color_delete">Delete palette color</string>
+    <string name="cd_palette_color_edit">Edit palette color %d</string>
+    <string name="cd_palette_color_merge">Merge palette color</string>
+    <string name="cd_palette_select_preset">Select palette preset</string>
+    <string name="cd_actions_section_button_copy">Copy</string>
     <string name="cd_actions_section_button_cut">Cut</string>
     <string name="cd_actions_section_button_deselect">Deselect</string>
     <string name="cd_actions_section_button_edit_palette">Edit palette</string>
@@ -53,5 +56,4 @@
     <string name="palette_preset_name">Preset name</string>
     <string name="save">Save</string>
     <string name="once_more_to_exit">Once more to exit</string>
-    <string name="cd_actions_section_button_copy">Copy</string>
 </resources>

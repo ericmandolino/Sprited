@@ -2,6 +2,7 @@ package com.swirlfist.sprited.domain
 
 import androidx.compose.ui.graphics.Color
 import com.swirlfist.sprited.domain.model.EMPTY_PIXEL_PALETTE_INDEX
+import com.swirlfist.sprited.domain.model.PaletteModel
 import com.swirlfist.sprited.domain.model.PixelImageModel
 import com.swirlfist.sprited.domain.model.PixelMatrixModel
 import com.swirlfist.sprited.domain.model.PixelModel
@@ -119,6 +120,22 @@ fun PixelImageModel.selectNonEmpty(): PixelSelectionModel = PixelSelectionModel(
         }
     },
 )
+
+fun PaletteModel.findOtherIndexToMergeTo(paletteIndex: Int): Int {
+    if (paletteIndex !in colors.indices) {
+        return -1
+    }
+
+    val paletteColor = colors[paletteIndex]
+
+    return colors.mapIndexed { index, color ->
+        if (index == paletteIndex) {
+            null
+        } else {
+            color
+        }
+    }.indexOfFirst { color -> color == paletteColor }
+}
 
 fun Color.toHexCode(): String {
     val red = this.red * RGB_MAX_VALUE

@@ -10,6 +10,8 @@ import com.swirlfist.sprited.domain.usecase.CopyContentUseCase
 import com.swirlfist.sprited.domain.usecase.CopyContentUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.CutContentUseCase
 import com.swirlfist.sprited.domain.usecase.CutContentUseCaseImpl
+import com.swirlfist.sprited.domain.usecase.DeletePaletteColorUseCase
+import com.swirlfist.sprited.domain.usecase.DeletePaletteColorUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.DeletePalettePresetUseCase
 import com.swirlfist.sprited.domain.usecase.DeletePalettePresetUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.DeselectUseCase
@@ -30,6 +32,8 @@ import com.swirlfist.sprited.domain.usecase.GetUndoEditorActionAvailableUseCase
 import com.swirlfist.sprited.domain.usecase.GetUndoEditorActionAvailableUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.LandFloatingImageUseCase
 import com.swirlfist.sprited.domain.usecase.LandFloatingImageUseCaseImpl
+import com.swirlfist.sprited.domain.usecase.MergePaletteColorUseCase
+import com.swirlfist.sprited.domain.usecase.MergePaletteColorUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.MoveFloatingImageUseCase
 import com.swirlfist.sprited.domain.usecase.MoveFloatingImageUseCaseImpl
 import com.swirlfist.sprited.domain.usecase.MoveImageUseCase
@@ -189,4 +193,14 @@ abstract class SingletonComponentModule {
 
     @Binds
     abstract fun bindPasteContentUseCase(impl: PasteContentUseCaseImpl): PasteContentUseCase
+
+    @Binds
+    abstract fun bindDeletePaletteColorUseCase(
+        impl: DeletePaletteColorUseCaseImpl,
+    ): DeletePaletteColorUseCase
+
+    @Binds
+    abstract fun bindMergePaletteColorUseCase(
+        impl: MergePaletteColorUseCaseImpl,
+    ): MergePaletteColorUseCase
 }

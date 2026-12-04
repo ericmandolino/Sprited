@@ -40,6 +40,7 @@ class NewImageViewModel @Inject constructor(
                     onAddPaletteColorClick = ::addColorToPalette,
                     onPaletteColorClick = ::updateSelectedPaletteColor,
                     onDeletePaletteColorClick = ::deleteColorFromPalette,
+                    onMergePaletteColorClick = ::mergeColorFromPalette,
                     onRedComponentSliderChange = ::updatePaletteColorComponentRed,
                     onGreenComponentSliderChange = ::updatePaletteColorComponentGreen,
                     onBlueComponentSliderChange = ::updatePaletteColorComponentBlue,
@@ -207,6 +208,10 @@ class NewImageViewModel @Inject constructor(
                 ),
             )
         }
+    }
+
+    private fun mergeColorFromPalette() {
+        deleteColorFromPalette()
     }
 
     private fun updatePaletteColorComponentRed(value: Float) {

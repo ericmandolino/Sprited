@@ -25,7 +25,6 @@ import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,7 +74,7 @@ fun PaletteEditSection(modifier: Modifier = Modifier, paletteEditState: PaletteE
                         size = 48.dp,
                         isEnabled = true,
                         contentDescriptionValue = stringResource(
-                            R.string.cd_new_image_screen_edit_palette_color,
+                            R.string.cd_palette_color_edit,
                             paletteIndex,
                         ),
                         isSelected = paletteIndex == selectedPaletteIndex,
@@ -86,8 +85,8 @@ fun PaletteEditSection(modifier: Modifier = Modifier, paletteEditState: PaletteE
             IconButton(
                 modifier = Modifier.padding(4.dp),
                 state = IconButtonState(
-                    drawableResId = R.drawable.ic_new_image_screen_add_palette_color_24dp,
-                    contentDescriptionResId = R.string.cd_new_image_screen_add_palette_color,
+                    drawableResId = R.drawable.ic_palette_color_add_24dp,
+                    contentDescriptionResId = R.string.cd_palette_color_add,
                     size = 48.dp,
                     isEnabled = true,
                     onClick = paletteEditState.onAddPaletteColorClick,
@@ -95,28 +94,49 @@ fun PaletteEditSection(modifier: Modifier = Modifier, paletteEditState: PaletteE
             )
         }
 
-        val color = if (selectedPaletteIndex != null && selectedPaletteIndex in colors.indices) {
-            Color.fromColorLong(colors[selectedPaletteIndex])
-        } else {
-            null
-        }
-
-        PaletteColorEdit(
-            state = PaletteColorEditState(
-                color = color,
-                isDeleteEnabled = color != null && colors.size > 1,
-                onDeleteClick = paletteEditState.onDeletePaletteColorClick,
-                onRedComponentSliderChange = paletteEditState.onRedComponentSliderChange,
-                onGreenComponentSliderChange = paletteEditState.onGreenComponentSliderChange,
-                onColorBlueComponentSliderChange = paletteEditState.onBlueComponentSliderChange,
-            ),
-        )
+        PaletteColorEdit(paletteEditState)
     }
 }
 
 @Composable
+fun PaletteColorEdit(paletteEditState: PaletteEditState) {
+    val colors = paletteEditState.paletteColors
+    val selectedPaletteIndex = paletteEditState.selectedPaletteIndex
+
+    val colorLong = if (selectedPaletteIndex != null &&
+        selectedPaletteIndex in colors.indices
+    ) {
+        colors[selectedPaletteIndex]
+    } else {
+        null
+    }
+    val color = colorLong?.let { longValue -> Color.fromColorLong(longValue) }
+    val isDeleteEnabled = color != null && colors.size > 1
+    val isMergeEnabled = colorLong != null &&
+        colors.count { longValue ->
+            colorLong == longValue
+        } > 1
+
+    PaletteColorEdit(
+        state = PaletteColorEditState(
+            headerState = PaletteColorEditHeaderState(
+                color = color,
+                isDeleteEnabled,
+                isMergeEnabled,
+                onDeleteClick = paletteEditState.onDeletePaletteColorClick,
+                onMergeClick = paletteEditState.onMergePaletteColorClick,
+            ),
+            onRedComponentSliderChange = paletteEditState.onRedComponentSliderChange,
+            onGreenComponentSliderChange = paletteEditState.onGreenComponentSliderChange,
+            onColorBlueComponentSliderChange = paletteEditState.onBlueComponentSliderChange,
+        ),
+    )
+}
+
+@Composable
 fun PaletteColorEdit(modifier: Modifier = Modifier, state: PaletteColorEditState) {
-    val color = state.color
+    val headerState = state.headerState
+    val color = headerState.color
     val redTextFieldState = rememberTextFieldState()
     val greenTextFieldState = rememberTextFieldState()
     val blueTextFieldState = rememberTextFieldState()
@@ -143,11 +163,7 @@ fun PaletteColorEdit(modifier: Modifier = Modifier, state: PaletteColorEditState
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PaletteColorEditHeader(
-            color,
-            isDeleteEnabled = state.isDeleteEnabled,
-            onDeleteClick = state.onDeleteClick,
-        )
+        PaletteColorEditHeader(state = headerState)
         PaletteColorComponent(
             componentColor = Color.Red,
             textFieldState = redTextFieldState,
@@ -170,7 +186,7 @@ fun PaletteColorEdit(modifier: Modifier = Modifier, state: PaletteColorEditState
 }
 
 @Composable
-fun PaletteColorEditHeader(color: Color?, isDeleteEnabled: Boolean, onDeleteClick: () -> Unit) {
+fun PaletteColorEditHeader(state: PaletteColorEditHeaderState) = with(state) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -181,14 +197,24 @@ fun PaletteColorEditHeader(color: Color?, isDeleteEnabled: Boolean, onDeleteClic
             text = color?.toHexCode()?.uppercase() ?: "",
             style = MaterialTheme.typography.titleMedium,
         )
-        TextButton(
-            onClick = onDeleteClick,
-            enabled = isDeleteEnabled,
-        ) {
-            Text(
-                text = stringResource(R.string.delete),
-            )
-        }
+        IconButton(
+            state = IconButtonState(
+                drawableResId = R.drawable.ic_palette_color_merge_24dp,
+                contentDescriptionResId = R.string.cd_palette_color_merge,
+                size = 48.dp,
+                isEnabled = isMergeEnabled,
+                onClick = onMergeClick,
+            ),
+        )
+        IconButton(
+            state = IconButtonState(
+                drawableResId = R.drawable.ic_palette_color_delete_24dp,
+                contentDescriptionResId = R.string.cd_palette_color_delete,
+                size = 48.dp,
+                isEnabled = isDeleteEnabled,
+                onClick = onDeleteClick,
+            ),
+        )
     }
 }
 
@@ -316,12 +342,18 @@ fun PaletteColorComponentPreview() {
 }
 
 data class PaletteColorEditState(
-    val color: Color?,
-    val isDeleteEnabled: Boolean,
-    val onDeleteClick: () -> Unit,
+    val headerState: PaletteColorEditHeaderState,
     val onRedComponentSliderChange: (Float) -> Unit,
     val onGreenComponentSliderChange: (Float) -> Unit,
     val onColorBlueComponentSliderChange: (Float) -> Unit,
+)
+
+data class PaletteColorEditHeaderState(
+    val color: Color?,
+    val isDeleteEnabled: Boolean,
+    val isMergeEnabled: Boolean,
+    val onDeleteClick: () -> Unit,
+    val onMergeClick: () -> Unit,
 )
 
 private fun Float.toColorComponentString(): String = (this * RGB_MAX_VALUE).roundToInt().toString()

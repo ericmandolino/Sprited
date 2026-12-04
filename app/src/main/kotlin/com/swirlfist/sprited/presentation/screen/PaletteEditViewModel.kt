@@ -2,10 +2,14 @@ package com.swirlfist.sprited.presentation.screen
 
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.swirlfist.sprited.domain.findOtherIndexToMergeTo
 import com.swirlfist.sprited.domain.model.PaletteModel
 import com.swirlfist.sprited.domain.model.PixelImageModel
 import com.swirlfist.sprited.domain.model.PixelMatrixModel
-import com.swirlfist.sprited.presentation.deletePaletteColor
+import com.swirlfist.sprited.domain.usecase.DeletePaletteColorUseCase
+import com.swirlfist.sprited.domain.usecase.MergePaletteColorUseCase
+import com.swirlfist.sprited.domain.usecase.execute
 import com.swirlfist.sprited.presentation.state.PaletteEditDialogState
 import com.swirlfist.sprited.presentation.state.PaletteEditState
 import com.swirlfist.sprited.presentation.state.PixelImagePreviewSectionState
@@ -16,18 +20,25 @@ import com.swirlfist.sprited.presentation.state.updateColorComponentGreen
 import com.swirlfist.sprited.presentation.state.updateColorComponentRed
 import com.swirlfist.sprited.presentation.state.updateSelectedColor
 import com.swirlfist.sprited.presentation.state.updateSelectedPreviewBackgroundColor
+import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class PaletteEditViewModel @Inject constructor() : ViewModel() {
+@HiltViewModel
+class PaletteEditViewModel @Inject constructor(
+    private val deletePaletteColorUseCase: DeletePaletteColorUseCase,
+    private val mergePaletteColorUseCase: MergePaletteColorUseCase,
+) : ViewModel() {
     private val _paletteEditDialogState = MutableStateFlow(
         value = PaletteEditDialogState(
             paletteEditState = PaletteEditState(
                 onAddPaletteColorClick = ::addColorToPalette,
                 onPaletteColorClick = ::updateSelectedPaletteColor,
                 onDeletePaletteColorClick = ::deleteColorFromPalette,
+                onMergePaletteColorClick = ::mergePaletteColor,
                 onRedComponentSliderChange = ::updatePaletteColorComponentRed,
                 onGreenComponentSliderChange = ::updatePaletteColorComponentGreen,
                 onBlueComponentSliderChange = ::updatePaletteColorComponentBlue,
@@ -81,17 +92,69 @@ class PaletteEditViewModel @Inject constructor() : ViewModel() {
     }
 
     private fun deleteColorFromPalette() {
-        _paletteEditDialogState.update { state ->
-            val paletteEditState = state.paletteEditState
+        val paletteEditDialogState = _paletteEditDialogState.value
+        val paletteEditState = paletteEditDialogState.paletteEditState
+        val selectedPaletteIndex = paletteEditState.selectedPaletteIndex ?: return
+        val pixelImage = paletteEditDialogState.pixelImageModel
 
-            val newPixelImageModel = paletteEditState.selectedPaletteIndex?.let { paletteIndex ->
-                state.pixelImageModel?.deletePaletteColor(paletteIndex)
+        if (pixelImage == null) {
+            _paletteEditDialogState.update { state ->
+                state.copy(
+                    paletteEditState = paletteEditState.deleteSelectedColor(),
+                )
             }
+        } else {
+            viewModelScope.launch {
+                deletePaletteColorUseCase.execute(
+                    successBlock = { pixelImageResult ->
+                        _paletteEditDialogState.update { state ->
+                            state.copy(
+                                paletteEditState = paletteEditState.deleteSelectedColor(),
+                                pixelImageModel = pixelImageResult,
+                            )
+                        }
+                    },
+                    params = DeletePaletteColorUseCase.Params(
+                        pixelImageModel = pixelImage,
+                        paletteIndex = selectedPaletteIndex,
+                    ),
+                )
+            }
+        }
+    }
 
-            state.copy(
-                paletteEditState = paletteEditState.deleteSelectedColor(),
-                pixelImageModel = newPixelImageModel,
-            )
+    private fun mergePaletteColor() {
+        val paletteEditDialogState = _paletteEditDialogState.value
+        val paletteEditState = paletteEditDialogState.paletteEditState
+        val selectedPaletteIndex = paletteEditState.selectedPaletteIndex ?: return
+        val pixelImage = paletteEditDialogState.pixelImageModel
+
+        if (pixelImage == null) {
+            val indexToMergeTo = PaletteModel(paletteEditState.paletteColors)
+                .findOtherIndexToMergeTo(selectedPaletteIndex)
+            if (indexToMergeTo != -1) {
+                deleteColorFromPalette()
+            }
+        } else {
+            viewModelScope.launch {
+                mergePaletteColorUseCase.execute(
+                    successBlock = { pixelImageResult ->
+                        _paletteEditDialogState.update { state ->
+                            state.copy(
+                                paletteEditState = paletteEditState.copy(
+                                    paletteColors = pixelImageResult.paletteModel.colors,
+                                    selectedPaletteIndex = null,
+                                ),
+                                pixelImageModel = pixelImageResult,
+                            )
+                        }
+                    },
+                    params = MergePaletteColorUseCase.Params(
+                        pixelImageModel = pixelImage,
+                        paletteIndex = selectedPaletteIndex,
+                    ),
+                )
+            }
         }
     }
 
